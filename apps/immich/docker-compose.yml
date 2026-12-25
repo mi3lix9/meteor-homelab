@@ -17,7 +17,11 @@ services:
       service: quicksync # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
     volumes:
       # Do not edit the next line. If you want to change the media storage location on your system, edit the value of UPLOAD_LOCATION in the .env file
-      - ${UPLOAD_LOCATION}:/usr/src/app/upload:nocopy
+      - type: bind
+        source: ${UPLOAD_LOCATION:?missing in .env}
+        target: /usr/src/app/upload
+        bind:
+          create_host_path: false # don't start on an empty folder if the disks are missing
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -84,12 +88,6 @@ services:
       start_period: 5m
     shm_size: 128mb
     restart: always
-volumes:
-  library:
-    driver_opts:
-      type: nfs
-      o: addr=192.168.10.5,rw,noatime,rsize=1048576,wsize=1048576,tcp
-      device: :/mnt/storage/photos
 networks:
   default:
   traefik:

@@ -339,9 +339,9 @@ volumes:
   media:
     name: media_media
     driver_opts:
-      type: nfs
-      o: addr=192.168.10.5,rw,noatime,rsize=1048576,wsize=1048576,tcp
-      device: :/mnt/storage/media
+      type: none
+      o: bind
+      device: /storage/media
 
 networks:
   default:

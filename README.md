@@ -39,7 +39,7 @@ flowchart LR
     end
 
     cf --> apps
-    apps --> nas[(🗄️ TrueNAS<br/>photos and media)]
+    apps --> disks[(🗄️ ZFS mirror<br/>photos and media)]
 ```
 
 **The same address works everywhere.** At home, it goes straight to the server through Traefik. Away from home, it arrives through a Cloudflare Tunnel, so no port is opened on the router for it.

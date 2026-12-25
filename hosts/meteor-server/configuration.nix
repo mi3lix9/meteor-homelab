@@ -13,7 +13,8 @@
   ];
 
   # ZFS
-  boot.supportedFilesystems = [ "zfs" "nfs" ]; # nfs: TrueNAS shares
+  boot.supportedFilesystems = [ "zfs" ];
+  boot.zfs.extraPools = [ "storage" ]; # the two 8 TB disks, mounted at /storage
   boot.zfs.forceImportRoot = false;
   networking.hostId = "0001b38f"; # must never change
   boot.kernelParams = [
@@ -49,6 +50,9 @@
     device = "apps/docker";
     fsType = "zfs";
   };
+  # Start apps after the storage pool is mounted. If it is missing, the apps
+  # that don't need it still start.
+  systemd.services.docker.after = [ "zfs-mount.service" ];
 
   # Settings shared by all apps; their Compose files read this as an env_file.
   environment.etc."apps/common.env".text = ''
