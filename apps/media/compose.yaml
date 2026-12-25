@@ -22,11 +22,6 @@ services:
     #runtime: nvidia
     devices:
       - /dev/dri:/dev/dri
-    ports:
-      - 8096:8096
-      - 8920:8920 #optional
-      - 7359:7359/udp #optional
-      - 1900:1900/udp #optional
     networks: [default, traefik, cloudflare-net]
     labels:
       - traefik.enable=true
@@ -43,8 +38,6 @@ services:
     env_file: /etc/apps/common.env
     environment:
       LOG_LEVEL: debug
-    ports:
-      - 5055:5055
     volumes:
       - ./seerr:/app/config
     restart: unless-stopped
@@ -65,8 +58,6 @@ services:
     volumes:
       - ./bazarr/config:/config
       - media:/media:nocopy
-    ports:
-      - 6767:6767
     networks: [default, traefik]
     labels:
       - traefik.enable=true
@@ -80,8 +71,6 @@ services:
     restart: unless-stopped
     environment:
       - ASPNETCORE_URLS=http://+:9876
-    ports:
-      - "9876:9876"
     volumes:
       - media:/media:nocopy
       - ./lingarr:/app/config
@@ -99,8 +88,6 @@ services:
     volumes:
       - ./sonarr:/config
       - media:/media:nocopy
-    ports:
-      - 8989:8989
     networks: [default, traefik]
     labels:
       - traefik.enable=true
@@ -115,8 +102,6 @@ services:
     volumes:
       - ./radarr:/config
       - media:/media:nocopy #optional
-    ports:
-      - 7878:7878
     networks: [default, traefik]
     labels:
       - traefik.enable=true
@@ -129,8 +114,6 @@ services:
     restart: "no"
     image: ghcr.io/dictionarry-hub/profilarr:latest
     container_name: profilarr
-    ports:
-      - '6868:6868'
     volumes:
       - ./profilarr:/config
     environment:
@@ -159,8 +142,6 @@ services:
     <<: *linuxserver
     image: iampuid0/neutarr:latest
     container_name: neutarr
-    ports:
-      - "9705:9705"
     volumes:
       - ./neutarr:/config
     networks: [default, traefik]
@@ -181,10 +162,6 @@ services:
     volumes:
       - ./qbittorrent:/config
       - media:/media:nocopy
-    ports:
-      - 8080:8080
-      - 6881:6881
-      - 6881:6881/udp
     networks: [default, traefik]
     labels:
       - traefik.enable=true
@@ -195,8 +172,6 @@ services:
   wizarr:
     container_name: wizarr
     image: ghcr.io/wizarrrr/wizarr:latest
-    ports:
-      - 5690:5690
     volumes:
       - ./wizarr/database:/data/database
     networks: [default, traefik]
@@ -208,8 +183,6 @@ services:
       - traefik.http.services.wizarr.loadbalancer.server.port=5690
   flaresolverr:
     container_name: flaresolverr
-    ports:
-      - 8191:8191
     environment:
       - LOG_LEVEL=info
     restart: unless-stopped

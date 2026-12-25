@@ -3,7 +3,6 @@
 # Dashboard + API: https://openwa.<your domain> via Traefik (LAN only, see the
 # openwa-lan middleware). Other stacks (jam3eati) call it directly as
 # http://openwa:2785/api on the "openwa" Docker network (created outside this file).
-# Also bound to 127.0.0.1:2785 on this VM for local scripts.
 # Admin API key: docker exec openwa cat /app/data/.api-key
 name: openwa
 
@@ -21,8 +20,6 @@ services:
       UPDATE_CHECK_ENABLED: "false"
     volumes:
       - ./data:/app/data
-    ports:
-      - "127.0.0.1:2785:2785"
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik

@@ -33,9 +33,16 @@ services:
     image: alplat/dockflare:stable
     container_name: dockflare
     restart: unless-stopped
-    ports:
-      - "5000:5000" # Optional: comment out once exposed via Cloudflare Tunnel with an Access Policy to restrict access to tunnel-only
-    #labels: # -- Cloudflare Tunnel Configuration (via DockFlare) OPTIONAL --
+    labels:
+      # Control page: home network only, through Traefik
+      - traefik.enable=true
+      - traefik.http.routers.dockflare.rule=Host(`dockflare.${DOMAIN:?missing in .env}`)
+      - traefik.http.routers.dockflare.entrypoints=websecure
+      - traefik.http.routers.dockflare.tls=true
+      - traefik.http.routers.dockflare.middlewares=dockflare-lan
+      - traefik.http.middlewares.dockflare-lan.ipallowlist.sourcerange=127.0.0.1/32,::1/128,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8,100.64.0.0/10,fc00::/7
+      - traefik.http.services.dockflare.loadbalancer.server.port=5000
+      # -- Cloudflare Tunnel Configuration (via DockFlare) OPTIONAL --
       # Main DockFlare with access policy
       #- dockflare.enable=true
       #- dockflare.hostname=dockflare.${DOMAIN}
@@ -73,6 +80,7 @@ services:
     networks:
       - cloudflare-net
       - dockflare-internal
+      - traefik
 
   redis:
     image: redis:7-alpine
@@ -130,3 +138,6 @@ networks:
     external: true
   dockflare-internal:
     name: dockflare-internal
+  traefik:
+    name: traefik
+    external: true

@@ -308,8 +308,6 @@ services:
     volumes:
       - ./prowlarr:/config
       - media:/media:nocopy
-    ports:
-      - 9696:9696
     networks: [default, traefik]
     labels:
       - traefik.enable=true
@@ -324,8 +322,6 @@ services:
     volumes:
       - ./sabnzbd:/config
       - media:/media:nocopy
-    ports:
-      - 8520:8080
     networks: [default, traefik]
     labels:
       - traefik.enable=true
