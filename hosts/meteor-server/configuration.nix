@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;
@@ -21,7 +21,6 @@
     "zfs.zfs_arc_max=17179869184" # disk cache: at most 16 GB
     "zfs.zfs_bclone_enabled=0"    # block cloning off
   ];
-  services.zfs.autoScrub.enable = true;
   services.zfs.trim.enable = true;
   zramSwap.enable = true;
 
