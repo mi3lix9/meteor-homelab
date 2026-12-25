@@ -11,7 +11,7 @@
 ![ZFS](https://img.shields.io/badge/ZFS-Storage-2A667F?style=for-the-badge)
 ![Traefik](https://img.shields.io/badge/Traefik-Proxy-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)
 
-[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Design choices](#-design-choices) · [Roadmap](#%EF%B8%8F-roadmap)
+[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Design choices](#-design-choices) · [Build your own](#-build-your-own)
 
 </div>
 
@@ -124,18 +124,6 @@ Leave out the last three lines, and the app stays home only.
 ```
 
 New to this? Read [`configuration.nix`](hosts/meteor-server/configuration.nix) first: it's one commented file. Then open [`apps/auth/compose.yaml`](apps/auth/compose.yaml), the smallest complete app.
-
-## 🗺️ Roadmap
-
-The goal is to go from several virtual machines to a single system on the real hardware.
-
-- [x] ❄️ Describe the server with NixOS
-- [x] 🐳 Move the apps from Ubuntu to NixOS
-- [x] 🎮 Move the graphics card with them
-- [ ] 🛟 Automatic snapshots and backups
-- [ ] 🗄️ Bring the big disks over from TrueNAS
-- [ ] 🏡 Bring Home Assistant over
-- [ ] 🧱 Remove Proxmox and run NixOS directly on the hardware
 
 ## 🌟 Build your own
 
