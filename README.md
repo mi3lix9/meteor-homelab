@@ -13,7 +13,7 @@
 
 > [!IMPORTANT]
 > 🏠 **This is my personal setup.** It is built for my own hardware, network and habits, and it changes whenever I feel like it.
-> You are welcome to read it and borrow ideas, but it is not a product: there is no support and no guarantee, and **it will not run on your machine as it is**. The disk IDs, addresses and SSH key are mine.
+> You are welcome to read it and borrow ideas, but it is not a product: there is no support and no guarantee.
 
 ## 🧭 How it fits together
 
