@@ -1,0 +1,13 @@
+# Ignore everything, then allow only known file types.
+*
+!*/
+!.gitignore
+!.gitleaks.toml
+!.githooks/*
+!*.md
+!*.nix
+!flake.lock
+!*.yaml
+!*.yml
+!*.py
+!.env.example

@@ -1,0 +1,26 @@
+http:
+  middlewares:
+    # Common security headers — attach with `traefik.http.routers.X.middlewares=secure-headers@file`
+    secure-headers:
+      headers:
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: strict-origin-when-cross-origin
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow"
+
+    # Restrict to LAN — useful for management UIs (Traefik dashboard, etc.)
+    # Add your IPv6 LAN prefix here once OPNsense's PD assigns a stable one
+    # (e.g. fd00::/8 for ULA, or your delegated 2xxx:xxxx:xxxx::/56).
+    lan-only:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.1/32
+          - ::1/128
+          - 192.168.10.0/24
+          - 10.0.0.0/8
+          - fc00::/7

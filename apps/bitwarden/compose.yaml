@@ -1,0 +1,23 @@
+services:
+  bitwarden:
+    env_file:
+      - .env
+    image: ghcr.io/bitwarden/self-host:beta
+    restart: always
+    ports:
+      - 8082:8080
+    volumes:
+      - ./bitwarden:/etc/bitwarden
+    networks: [default, traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.bitwarden.rule=Host(`${BW_DOMAIN:?missing in .env}`)
+      - traefik.http.routers.bitwarden.entrypoints=websecure
+      - traefik.http.routers.bitwarden.tls=true
+      - traefik.http.services.bitwarden.loadbalancer.server.port=8080
+
+networks:
+  default:
+  traefik:
+    external: true
+    name: traefik

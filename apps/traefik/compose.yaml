@@ -1,0 +1,73 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    # host networking so Traefik binds on the host's public IPv6 directly.
+    # The Docker provider still works: Traefik reads the docker socket and
+    # reaches labeled containers via the host's route to the `traefik` bridge.
+    network_mode: host
+    security_opt:
+      - no-new-privileges:true
+    # Traefik's own settings are flags, not traefik.yml, so the email can stay in .env.
+    command:
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+      - --api.dashboard=true
+      - --api.insecure=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=cloudflare
+      - --entrypoints.websecure.http3.advertisedport=443
+      - --providers.docker.endpoint=unix:///var/run/docker.sock
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=traefik
+      - --providers.docker.watch=true
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --certificatesresolvers.cloudflare.acme.email=${ACME_EMAIL:?missing in .env}
+      - --certificatesresolvers.cloudflare.acme.storage=/acme/acme.json
+      - --certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare
+      - --certificatesresolvers.cloudflare.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --log.level=INFO
+      - --log.filepath=/var/log/traefik/traefik.log
+      - --log.format=json
+      - --accesslog.filepath=/var/log/traefik/access.log
+      - --accesslog.format=json
+      - --accesslog.bufferingsize=100
+      - --serverstransport.insecureskipverify=false
+    environment:
+      DOMAIN: ${DOMAIN} # used by the files in dynamic/
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
+      TRAEFIK_DASHBOARD_USERS: ${TRAEFIK_DASHBOARD_USERS}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - ./acme:/acme
+      - ./logs:/var/log/traefik
+    labels:
+      - traefik.enable=true
+      # Dummy port for the auto-created service. host-net containers expose no
+      # ports for Traefik to auto-detect, and the docker provider errors out
+      # without one. The router below uses service=api@internal so this dummy
+      # service is never actually invoked.
+      - traefik.http.services.traefik-dummy.loadbalancer.server.port=8080
+
+      # Dashboard router — wildcard cert handled by dynamic/certs.yml (defaultGeneratedCert)
+      - traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN:?missing in .env}`)
+      - traefik.http.routers.dashboard.entrypoints=websecure
+      - traefik.http.routers.dashboard.service=api@internal
+      - traefik.http.routers.dashboard.middlewares=dashboard-auth@docker,lan-only@file
+      - traefik.http.routers.dashboard.tls=true
+
+      # Basic-auth middleware for dashboard (htpasswd format in env)
+      - traefik.http.middlewares.dashboard-auth.basicauth.users=${TRAEFIK_DASHBOARD_USERS}
+
+  # DDNS runs on OPNsense, not here:
+  # this host has no public v6 (LAN is ULA only, NAT66 outbound is non-functional),
+  # so it can't determine OPNsense's dynamic WAN v6. Keep the Caddy `dynamic_dns`
+  # block on OPNsense (with reverse-proxy parts removed) OR use OPNsense's native
+  # Services -> Dynamic DNS with the Cloudflare provider.

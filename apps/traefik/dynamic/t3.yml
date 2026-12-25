@@ -1,0 +1,25 @@
+# T3 Code on this VM (user service t3code, port 3773), so the agentlabs on mightypc can link to it over HTTPS.
+# T3 refuses links over plain http. LAN only; T3 pairing is the login.
+http:
+  routers:
+    t3:
+      rule: "Host(`services-t3.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: t3
+      middlewares: [t3-lan]
+      tls: true
+  middlewares:
+    t3-lan:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.1/32
+          - 192.168.10.0/24
+          - 172.16.16.0/20
+          - fd00:10::/64
+          - fd00:172::/64
+  services:
+    t3:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://127.0.0.1:3773"

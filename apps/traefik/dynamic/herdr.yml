@@ -1,0 +1,35 @@
+# herdr web UI (Ovis plugin devswha.herdr-web-ui) running on Omarchy / mightypc.
+# Ovis binds 0.0.0.0:7317 there with OVIS_TOKEN set (app-level auth); Omarchy's
+# ufw only admits 192.168.10.2 on 7317. Traefik keeps Host and sets
+# X-Forwarded-For/-Proto itself; WebSocket (/ws) upgrades pass through.
+# Upstream IP is Omarchy's DHCP address: reserve it in OPNsense or update here.
+http:
+  routers:
+    herdr:
+      rule: "Host(`herdr.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: herdr
+      middlewares: [herdr-lan, herdr-strip-ts-login]
+      tls: true
+  middlewares:
+    # LAN only: 192.168.10.0/24 homelab, 172.16.0.0/12 desktop LAN, ULA v6.
+    herdr-lan:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.1/32
+          - ::1/128
+          - 192.168.0.0/16
+          - 172.16.0.0/12
+          - 10.0.0.0/8
+          - fc00::/7
+    # Ovis trusts Tailscale-User-Login from tailscale serve; never forward a client's copy.
+    herdr-strip-ts-login:
+      headers:
+        customRequestHeaders:
+          Tailscale-User-Login: ""
+  services:
+    herdr:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://172.16.16.157:7317"

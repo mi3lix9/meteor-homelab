@@ -1,0 +1,45 @@
+# OpenWA — self-hosted WhatsApp gateway (https://docs.open-wa.org).
+#
+# Dashboard + API: https://openwa.<your domain> via Traefik (LAN only, see the
+# openwa-lan middleware). Other stacks (jam3eati) call it directly as
+# http://openwa:2785/api on the "openwa" Docker network (created outside this file).
+# Also bound to 127.0.0.1:2785 on this VM for local scripts.
+# Admin API key: docker exec openwa cat /app/data/.api-key
+name: openwa
+
+services:
+  openwa:
+    image: rmyndharis/openwa:0.30.0
+    container_name: openwa
+    restart: unless-stopped
+    stop_grace_period: 75s
+    env_file: /etc/apps/common.env # timezone, from NixOS
+    environment:
+      NODE_ENV: production
+      # Linked WhatsApp sessions reconnect after a restart.
+      AUTO_START_SESSIONS: "true"
+      UPDATE_CHECK_ENABLED: "false"
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:2785:2785"
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.openwa.rule=Host(`openwa.${DOMAIN:?missing in .env}`)
+      - traefik.http.routers.openwa.entrypoints=websecure
+      - traefik.http.routers.openwa.tls=true
+      - traefik.http.routers.openwa.middlewares=openwa-lan
+      - traefik.http.services.openwa.loadbalancer.server.port=2785
+      # Never public: homelab, desktop LAN, tailnet, ULA v6.
+      - traefik.http.middlewares.openwa-lan.ipallowlist.sourcerange=127.0.0.1/32,::1/128,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8,100.64.0.0/10,fc00::/7
+    networks:
+      - openwa
+      - traefik
+
+networks:
+  openwa:
+    external: true
+    name: openwa
+  traefik:
+    external: true

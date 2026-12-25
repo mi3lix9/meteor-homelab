@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Check what is about to be committed.
+exec "$(dirname "$0")/check" --pre-commit --staged

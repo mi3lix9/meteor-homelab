@@ -1,0 +1,49 @@
+http:
+  # Allow self-signed upstreams (Proxmox, Nextcloud) — used per-service below
+  serversTransports:
+    insecure:
+      insecureSkipVerify: true
+
+  routers:
+    haos:
+      rule: "Host(`haos.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: haos
+      tls: true
+
+    proxmox:
+      rule: "Host(`proxmox.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: proxmox
+      tls: true
+
+    truenas:
+      rule: "Host(`truenas.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: truenas
+      tls: true
+
+    # adguard.{{ env "DOMAIN" }} — removed; nothing was answering at 192.168.10.1
+    # on any common port (was Caddy entry 192.168.10.1:3000). If you reinstall
+    # AdGuard, re-add a router + service block with the correct upstream.
+    #
+    # cloud.{{ env "DOMAIN" }} — removed; Nextcloud was not responding at
+    # 192.168.10.5:30027. TrueNAS itself is up; the Nextcloud app/jail must
+    # have moved or stopped. Re-add once you know the new upstream.
+
+  services:
+    haos:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.7:8123"
+
+    proxmox:
+      loadBalancer:
+        serversTransport: insecure
+        servers:
+          - url: "https://192.168.10.10:8006"
+
+    truenas:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.5"

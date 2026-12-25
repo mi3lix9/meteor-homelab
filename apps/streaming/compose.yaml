@@ -1,0 +1,353 @@
+name: streaming
+
+x-linuxserver: &linuxserver
+  restart: unless-stopped
+  env_file: /etc/apps/common.env # timezone, from NixOS
+  environment: &ids
+    PUID: 1000
+    PGID: 1000
+
+x-redis: &redis
+  image: redis:7-alpine
+  restart: unless-stopped
+  command: ["redis-server", "--appendonly", "yes"]
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+
+services:
+  community-subtitles-db:
+    image: mariadb:11
+    container_name: community-subtitles-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: stremio_subs
+      MARIADB_USER: stremio
+      MARIADB_PASSWORD: ${SUBS_DB_PASSWORD:?missing in .env}
+      MARIADB_ROOT_PASSWORD: ${SUBS_DB_ROOT_PASSWORD:?missing in .env}
+    volumes:
+      - ./community-subtitles/db:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max-connections=100
+      - --innodb-buffer-pool-size=256M
+      - --innodb-log-file-size=64M
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  community-subtitles:
+    image: ghcr.io/skoruppa/stremio-community-subtitles:latest
+    container_name: community-subtitles
+    restart: unless-stopped
+    expose:
+      - "4949"
+    environment:
+      FLASK_APP: wsgi.py
+      FLASK_ENV: production
+      DEBUG: "false"
+      DISABLE_EMAIL_VERIFICATION: "true"
+      PREFERRED_URL_SCHEME: https
+      MAX_UPLOAD_SIZE_MB: 15
+      DATABASE_URL: mysql+aiomysql://stremio:${SUBS_DB_PASSWORD:?missing in .env}@community-subtitles-db:3306/stremio_subs
+      SECRET_KEY: ${SUBS_SECRET_KEY:?missing in .env}
+      INTERNAL_API_TOKEN: ${SUBS_INTERNAL_API_TOKEN:?missing in .env}
+    volumes:
+      - ./community-subtitles/data:/app/data
+      - ./community-subtitles/logs:/app/logs
+      - ./community-subtitles/subtitles:/app/subtitles
+      - ./community-subtitles/app-overlay/subtitles.py:/app/app/routes/subtitles.py:ro
+    depends_on:
+      community-subtitles-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4949/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks: [default]
+
+  community-subtitles-bridge:
+    image: python:3.13-slim
+    container_name: community-subtitles-bridge
+    restart: unless-stopped
+    expose:
+      - "4948"
+    environment:
+      UPSTREAM: http://community-subtitles:4949
+      PUBLIC_HOST: subtitles.${DOMAIN:?missing in .env}
+      ANIME_LISTS_DIR: /app/anime-lists
+    volumes:
+      - ./community-subtitles/bridge.py:/app/bridge.py:ro
+      - ./community-subtitles/data/anime-lists:/app/anime-lists:ro
+    depends_on:
+      community-subtitles:
+        condition: service_healthy
+    command: ["python", "/app/bridge.py"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4948/manifest.json')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.community-subtitles.rule=Host(`subtitles.${DOMAIN}`)
+      - traefik.http.routers.community-subtitles.entrypoints=websecure
+      - traefik.http.routers.community-subtitles.tls=true
+      - traefik.http.routers.community-subtitles.middlewares=community-subtitles-cors
+      - traefik.http.middlewares.community-subtitles-cors.headers.accesscontrolallowmethods=GET,HEAD,OPTIONS,POST,PUT,PATCH,DELETE
+      - traefik.http.middlewares.community-subtitles-cors.headers.accesscontrolallowheaders=*
+      - traefik.http.middlewares.community-subtitles-cors.headers.accesscontrolalloworiginlist=*
+      - traefik.http.middlewares.community-subtitles-cors.headers.addvaryheader=true
+      - traefik.http.services.community-subtitles.loadbalancer.server.port=4948
+      - dockflare.enable=true
+      - dockflare.hostname=subtitles.${DOMAIN}
+      - dockflare.service=http://community-subtitles-bridge:4948
+
+  aiostreams:
+    image: ghcr.io/viren070/aiostreams:latest
+    container_name: aiostreams
+    restart: unless-stopped
+    expose:
+      - "3000"
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    env_file: /etc/apps/common.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      BASE_URL: https://aiostreams.${DOMAIN}
+      ADDON_NAME: Mighty Streams
+      ADDON_ID: ${AIOSTREAMS_ADDON_ID:?missing in .env}
+      DATABASE_URI: sqlite://./data/db.sqlite
+      DISK_CACHE_DIR: /media/usenet/aiostreams-cache
+      REGEX_FILTER_ACCESS: all
+      SEL_SYNC_ACCESS: all
+      USENET_PROVIDERS: ${AIOSTREAMS_USENET_PROVIDERS:?missing in .env}
+      SECRET_KEY: ${AIOSTREAMS_SECRET_KEY:?missing in .env}
+      # Login
+      AIOSTREAMS_AUTH: ${AIOSTREAMS_AUTH:?missing in .env}
+      AIOSTREAMS_AUTH_PERMISSIONS: admin=admin
+      AIOSTREAMS_OIDC_ENABLED: "true"
+      AIOSTREAMS_OIDC_ISSUER: https://auth.${DOMAIN}
+      AIOSTREAMS_OIDC_CLIENT_ID: ${AIOSTREAMS_OIDC_CLIENT_ID:?missing in .env}
+      AIOSTREAMS_OIDC_CLIENT_SECRET: ${AIOSTREAMS_OIDC_CLIENT_SECRET:?missing in .env}
+      AIOSTREAMS_OIDC_SCOPES: openid,profile,email,groups
+      AIOSTREAMS_OIDC_GROUP_PERMISSIONS: admins=admin
+    volumes:
+      - ./aiostreams:/app/data
+      - media:/media:nocopy
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.aiostreams.rule=Host(`aiostreams.${DOMAIN}`)
+      - traefik.http.routers.aiostreams.entrypoints=websecure
+      - traefik.http.routers.aiostreams.tls=true
+      - traefik.http.services.aiostreams.loadbalancer.server.port=3000
+      - dockflare.enable=true
+      - dockflare.hostname=aiostreams.${DOMAIN}
+      - dockflare.service=http://aiostreams:3000
+
+  aiometadata-redis:
+    <<: *redis
+    container_name: aiometadata-redis
+    volumes:
+      - ./aiometadata/redis:/data
+
+  aiometadata:
+    image: ghcr.io/cedya77/aiometadata:2.16.2
+    container_name: aiometadata
+    restart: unless-stopped
+    expose:
+      - "3232"
+    environment:
+      NODE_ENV: production
+      PORT: 3232
+      HOST_NAME: https://aiometadata.${DOMAIN}
+      ADDON_NAME: Mighty Metadata
+      DATABASE_URI: sqlite://addon/data/db.sqlite
+      REDIS_URL: redis://aiometadata-redis:6379
+      ADMIN_KEY: ${AIOMETADATA_ADMIN_KEY:?missing in .env}
+      IMAGE_PROXY_SIGNING_SECRET: ${AIOMETADATA_IMAGE_PROXY_SIGNING_SECRET:?missing in .env}
+      # Login
+      OIDC_ENABLED: "true"
+      OIDC_ISSUER: https://auth.${DOMAIN}
+      OIDC_CLIENT_ID: ${AIOMETADATA_OIDC_CLIENT_ID:?missing in .env}
+      OIDC_CLIENT_SECRET: ${AIOMETADATA_OIDC_CLIENT_SECRET:?missing in .env}
+      OIDC_GROUP_PERMISSIONS: admins=admin|createConfig
+    volumes:
+      - ./aiometadata/data:/app/addon/data
+    depends_on:
+      aiometadata-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3232/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.aiometadata.rule=Host(`aiometadata.${DOMAIN}`)
+      - traefik.http.routers.aiometadata.entrypoints=websecure
+      - traefik.http.routers.aiometadata.tls=true
+      - traefik.http.services.aiometadata.loadbalancer.server.port=3232
+      - dockflare.enable=true
+      - dockflare.hostname=aiometadata.${DOMAIN}
+      - dockflare.service=http://aiometadata:3232
+
+  watchly-redis:
+    <<: *redis
+    container_name: watchly-redis
+    volumes:
+      - ./watchly/redis:/data
+
+  watchly:
+    image: ghcr.io/timilsinabimal/watchly:latest
+    container_name: watchly
+    restart: unless-stopped
+    environment:
+      PORT: 8000
+      HOST_NAME: https://watchly.${DOMAIN}
+      ADDON_NAME: Mighty Watchly
+      ADDON_ID: ${WATCHLY_ADDON_ID:?missing in .env}
+      REDIS_URL: redis://watchly-redis:6379/0
+      AUTO_UPDATE_CATALOGS: "true"
+      TOKEN_TTL_SECONDS: ${WATCHLY_TOKEN_TTL_SECONDS:?missing in .env}
+      TOKEN_SALT: ${WATCHLY_TOKEN_SALT:?missing in .env}
+      TMDB_API_KEY: ${WATCHLY_TMDB_API_KEY:?missing in .env}
+    depends_on:
+      watchly-redis:
+        condition: service_healthy
+    expose:
+      - "8000"
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.watchly.rule=Host(`watchly.${DOMAIN}`)
+      - traefik.http.routers.watchly.entrypoints=websecure
+      - traefik.http.routers.watchly.tls=true
+      - traefik.http.services.watchly.loadbalancer.server.port=8000
+      - dockflare.enable=true
+      - dockflare.hostname=watchly.${DOMAIN}
+      - dockflare.service=http://watchly:8000
+
+  aiomanager:
+    image: ghcr.io/sonicx161/aiomanager:beta
+    container_name: aiomanager
+    restart: unless-stopped
+    expose:
+      - "1610"
+    env_file: /etc/apps/common.env
+    environment:
+      NODE_ENV: production
+      PORT: 1610
+      DB_TYPE: sqlite
+      DATA_DIR: /app/data
+      DB_FILENAME: aio.db
+      CORS_ORIGINS: https://aiomanager.${DOMAIN}
+      MAX_SYNC_PAYLOAD_SIZE: 104857600
+      MAX_TIMEOUT: 20000
+      LOG_LEVEL: info
+      LOG_PRETTY_PRINT: "true"
+      ENCRYPTION_KEY: ${AIOMANAGER_ENCRYPTION_KEY:?missing in .env}
+    volumes:
+      - ./aiomanager/data:/app/data
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "server/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.aiomanager.rule=Host(`aiomanager.${DOMAIN}`)
+      - traefik.http.routers.aiomanager.entrypoints=websecure
+      - traefik.http.routers.aiomanager.tls=true
+      - traefik.http.services.aiomanager.loadbalancer.server.port=1610
+      - dockflare.enable=true
+      - dockflare.hostname=aiomanager.${DOMAIN}
+      - dockflare.service=http://aiomanager:1610
+
+  crosswatch:
+    image: ghcr.io/cenodude/crosswatch:latest
+    container_name: crosswatch
+    restart: unless-stopped
+    env_file: /etc/apps/common.env
+    volumes:
+      - ./crosswatch:/config
+    expose:
+      - "8787"
+    networks: [default, traefik, cloudflare-net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.crosswatch.rule=Host(`crosswatch.${DOMAIN}`)
+      - traefik.http.routers.crosswatch.entrypoints=websecure
+      - traefik.http.routers.crosswatch.tls=true
+      - traefik.http.services.crosswatch.loadbalancer.server.port=8787
+      - dockflare.enable=true
+      - dockflare.hostname=crosswatch.${DOMAIN}
+      - dockflare.service=http://crosswatch:8787
+
+  prowlarr:
+    <<: *linuxserver
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    volumes:
+      - ./prowlarr:/config
+      - media:/media:nocopy
+    ports:
+      - 9696:9696
+    networks: [default, traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.prowlarr.rule=Host(`prowlarr.${DOMAIN}`)
+      - traefik.http.routers.prowlarr.entrypoints=websecure
+      - traefik.http.routers.prowlarr.tls=true
+      - traefik.http.services.prowlarr.loadbalancer.server.port=9696
+  sabnzbd:
+    <<: *linuxserver
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    volumes:
+      - ./sabnzbd:/config
+      - media:/media:nocopy
+    ports:
+      - 8520:8080
+    networks: [default, traefik]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.sabnzbd.rule=Host(`nzb.${DOMAIN}`)
+      - traefik.http.routers.sabnzbd.entrypoints=websecure
+      - traefik.http.routers.sabnzbd.tls=true
+      - traefik.http.services.sabnzbd.loadbalancer.server.port=8080
+    profiles: [usenet]
+
+volumes:
+  media:
+    name: media_media
+    driver_opts:
+      type: nfs
+      o: addr=192.168.10.5,rw,noatime,rsize=1048576,wsize=1048576,tcp
+      device: :/mnt/storage/media
+
+networks:
+  default:
+  traefik:
+    external: true
+    name: traefik
+  cloudflare-net:
+    external: true
+    name: cloudflare-net

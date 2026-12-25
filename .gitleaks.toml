@@ -1,0 +1,28 @@
+# Checked before every commit and push. .githooks/check adds the private domain.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "env-file"
+description = "Real .env files never belong in Git"
+path = '''(^|/)\.env(\.[^/]*)?$'''
+[[rules.allowlists]]
+paths = ['''(^|/)\.env\.example$''']
+
+[[rules]]
+id = "email-address"
+description = "Email address"
+regex = '''(?i)[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}'''
+
+# Catches simple passwords, which don't look random enough for the default rules.
+[[rules]]
+id = "written-out-secret"
+description = "Password or key written directly in a file: use ${NAME} and .env"
+regex = '''(?i)[a-z0-9_.-]*(?:password|passwd|secret|token|apikey|[_-]key|_auth)["']?[ \t]*[:=][ \t]*["']?([^\s"'#$<>{}()\[\],;?][^\s"'#$<>{}()\[\],;]{3,})'''
+secretGroup = 1
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)[:=]\s*["']?(?:true|false|null|none)\b''']
+[[rules.allowlists]]
+description = "Program code, still covered by the default rules"
+paths = ['''\.py$''']

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Run Gitleaks with the repository's rules plus the private domain,
+# which is read from Traefik's .env so it is never written here.
+set -euo pipefail
+command -v gitleaks >/dev/null || { echo "gitleaks is missing; stopped" >&2; exit 1; }
+
+GITLEAKS_CONFIG_TOML=$(cat "$(git rev-parse --show-toplevel)/.gitleaks.toml")
+domain=$(sed -n 's/^DOMAIN=//p' /srv/apps/traefik/.env 2>/dev/null || true)
+if [ -n "$domain" ]; then
+  GITLEAKS_CONFIG_TOML+="
+
+[[rules]]
+id = \"private-domain\"
+description = \"Private domain: use \${DOMAIN} instead\"
+regex = '''(?i)${domain//./\\.}'''"
+else
+  echo "Warning: no domain found, so the private domain is not checked" >&2
+fi
+export GITLEAKS_CONFIG_TOML
+exec gitleaks git --redact --no-banner --verbose "$@"

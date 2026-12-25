@@ -1,0 +1,28 @@
+# Catch-all: any Host not matched by a higher-priority router is TLS-terminated
+# here (wildcard *.{{ env "DOMAIN" }} cert) and forwarded over HTTPS to the proxy
+# at 172.16.16.157:443. (Plain HTTP to :80 looped: .157 redirects http->https
+# and ignores X-Forwarded-Proto.) .157 serves a valid *.{{ env "DOMAIN" }} cert, so the
+# transport pins SNI/verification to {{ env "DOMAIN" }}; .157 still routes on Host.
+# priority 1 keeps it below every explicit router (whose
+# priority defaults to rule length). Host header is preserved so .4's vhosts match.
+http:
+  serversTransports:
+    fallback-tls:
+      serverName: {{ env "DOMAIN" }}
+
+  routers:
+    fallback:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - websecure
+      priority: 1
+      service: fallback-proxy
+      tls: true
+
+  services:
+    fallback-proxy:
+      loadBalancer:
+        passHostHeader: true
+        serversTransport: fallback-tls
+        servers:
+          - url: "https://172.16.16.157:443"
