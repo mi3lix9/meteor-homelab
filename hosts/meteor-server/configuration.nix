@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./disk-checks.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;
@@ -38,12 +38,12 @@
   };
   zramSwap.enable = true;
 
-  # Network: matches the VM's port and the server's real ports.
+  # Network. The real port is part of the br0 bridge, see virtual-machines.nix.
   networking.hostName = "meteor-server";
   networking.useDHCP = false;
   networking.useNetworkd = true;
   systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en*";
+    matchConfig.Name = "br0";
     networkConfig.DHCP = "yes";
     # Fixed addresses, taken over from the Ubuntu VM. Never run both at once.
     address = [ "192.168.10.2/24" "fd00:10::1000/128" ];
