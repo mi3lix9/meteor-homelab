@@ -35,11 +35,11 @@ flowchart LR
     subgraph server["☄️ meteor-server · NixOS"]
         tr[🚦 Traefik] --> apps[🐳 Apps]
         id[🔑 Pocket ID] -. one login .-> apps
-        apps --> zfs[(💾 ZFS)]
+        apps --> data[(💾 App data)]
+        apps --> disks[(🗄️ Mirrored disks<br/>photos and media)]
     end
 
     cf --> apps
-    apps --> disks[(🗄️ ZFS mirror<br/>photos and media)]
 ```
 
 **The same address works everywhere.** At home, it goes straight to the server through Traefik. Away from home, it arrives through a Cloudflare Tunnel, so no port is opened on the router for it.
@@ -101,7 +101,7 @@ Leave out the last three lines, and the app stays home only.
 |---|---|
 | ❄️ **NixOS for the machine** | The system is a file. If an update breaks something, I start the previous version from the boot menu |
 | 🐳 **Compose for the apps** | Almost every project ships a Compose file. I can change an app without rebuilding the system, and take it anywhere |
-| 💾 **Two ZFS pools** | One for the system, one for app data. The system can be wiped and rebuilt without touching what matters |
+| 💾 **Three ZFS pools** | One for the system, one for app data, and two mirrored disks for photos and media. The system can be wiped and rebuilt without touching what matters, and one of the mirrored disks can fail without losing a photo |
 | 📁 **One folder per app** | Settings, database and files sit together, so moving an app means moving a folder |
 | 🔗 **Setup and data kept apart** | Files here are linked to where the apps run. The repository stays small, and data never mixes with code |
 | 🔑 **Passkeys first** | One login to look after, and no passwords to leak |
