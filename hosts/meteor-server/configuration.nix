@@ -22,6 +22,20 @@
     "zfs.zfs_bclone_enabled=0"    # block cloning off
   ];
   services.zfs.trim.enable = true;
+
+  # Snapshots of the photos only. Old ones are removed automatically.
+  # Deleted files can be copied back from /storage/photos/.zfs/snapshot.
+  services.sanoid = {
+    enable = true;
+    datasets."storage/photos" = {
+      autosnap = true;
+      autoprune = true;
+      hourly = 24;
+      daily = 30;
+      monthly = 6;
+      yearly = 0;
+    };
+  };
   zramSwap.enable = true;
 
   # Network: matches the VM's port and the server's real ports.
