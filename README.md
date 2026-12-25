@@ -11,7 +11,7 @@
 ![ZFS](https://img.shields.io/badge/ZFS-Storage-2A667F?style=for-the-badge)
 ![Traefik](https://img.shields.io/badge/Traefik-Proxy-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)
 
-[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Hardware](#%EF%B8%8F-hardware) · [Design choices](#-design-choices) · [Roadmap](#%EF%B8%8F-roadmap)
+[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Design choices](#-design-choices) · [Roadmap](#%EF%B8%8F-roadmap)
 
 </div>
 
@@ -94,18 +94,6 @@ Leave out the last three lines, and the app stays home only.
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" width="28" alt=""> | [Jellyfin](https://github.com/jellyfin/jellyfin) and the \*arr apps | A classic media library 💤 |
 
 💤 Set up, but switched off for now.
-
-## 🖥️ Hardware
-
-| Part | What I use | Job |
-|---|---|---|
-| ⚙️ Processor | 2 × Intel Xeon E5-2666 v3, 20 cores | Everything |
-| 🧠 Memory | 128 GB | Room to experiment |
-| 🎮 Graphics | Intel Arc A310 | Video conversion: small, cheap and good at it |
-| ⚡ Fast storage | 1 TB NVMe, ZFS | System and app data |
-| 🗄️ Big storage | 2 × 8 TB, mirrored | Photos and media |
-
-It's an old X99 server board, not a rack full of new gear. You don't need one either.
 
 ## 🧠 Design choices
 
