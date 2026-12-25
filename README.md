@@ -11,7 +11,7 @@
 ![ZFS](https://img.shields.io/badge/ZFS-Storage-2A667F?style=for-the-badge)
 ![Traefik](https://img.shields.io/badge/Traefik-Proxy-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white)
 
-[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Design choices](#-design-choices) · [Build your own](#-build-your-own)
+[The idea](#-the-idea) · [How it works](#-how-it-works) · [Apps](#-apps) · [Design choices](#-design-choices) · [Structure](#-structure)
 
 </div>
 
@@ -124,17 +124,3 @@ Leave out the last three lines, and the app stays home only.
 ```
 
 New to this? Read [`configuration.nix`](hosts/meteor-server/configuration.nix) first: it's one commented file. Then open [`apps/auth/compose.yaml`](apps/auth/compose.yaml), the smallest complete app.
-
-## 🌟 Build your own
-
-Good places to start:
-
-- [awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted): find something worth hosting
-- [NixOS & Flakes Book](https://github.com/ryan4yin/nixos-and-flakes-book): learn NixOS from zero
-- [Home operations community](https://github.com/onedr0p/home-ops): see how far a homelab can go
-
-Start with one app you'll use every day. The rest will find you 😄
-
-## 🙏 Thanks
-
-To everyone behind the projects above. [`subtitles.py`](apps/streaming/community-subtitles/app-overlay/subtitles.py) is a modified file from Community Subtitles (MIT), and the Immich files follow the official ones. Icons by [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons).
