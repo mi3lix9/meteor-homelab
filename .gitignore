@@ -5,6 +5,7 @@
 !.gitleaks.toml
 !.githooks/*
 !*.md
+!LICENSE
 !*.nix
 !flake.lock
 !*.yaml
