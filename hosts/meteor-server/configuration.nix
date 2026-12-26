@@ -24,6 +24,13 @@
   services.zfs.trim.enable = true;
   services.lvm.enable = false; # not used; storage is ZFS
 
+  # A single NVMe disk for development, not mirrored. The server still starts without it.
+  fileSystems."/mnt/dev" = {
+    device = "/dev/disk/by-label/dev";
+    fsType = "btrfs";
+    options = [ "compress=zstd" "noatime" "nofail" ];
+  };
+
   # Snapshots of the photos and everyone's files. Old ones are removed automatically.
   # Deleted files can be copied back from .zfs/snapshot inside each folder.
   services.sanoid = {

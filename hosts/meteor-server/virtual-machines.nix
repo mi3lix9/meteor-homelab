@@ -5,12 +5,56 @@
   virtualisation.incus = {
     enable = true;
     preseed = {
-      storage_pools = [ { name = "default"; driver = "zfs"; config.source = "apps/incus"; } ];
+      storage_pools = [
+        { name = "default"; driver = "zfs"; config.source = "apps/incus"; }
+        { name = "dev"; driver = "btrfs"; config.source = "/mnt/dev/incus"; } # the development NVMe
+      ];
       profiles = [ {
         name = "default";
         devices = {
           root = { type = "disk"; path = "/"; pool = "default"; };
           eth0 = { type = "nic"; nictype = "bridged"; parent = "br0"; };
+        };
+      } {
+        # Development containers: incus launch images:ubuntu/26.04/cloud NAME -p dev
+        name = "dev";
+        config = {
+          "limits.memory" = "32GiB"; # a maximum, not reserved
+          "limits.cpu.priority" = "5"; # the other apps go first when the CPU is busy
+          "security.nesting" = "true"; # Docker inside
+          "security.syscalls.intercept.mknod" = "true";
+          "security.syscalls.intercept.setxattr" = "true";
+          # Same DNS as the server: the router ignores DNS on its 192.168.10.1 address.
+          "cloud-init.network-config" = builtins.toJSON {
+            version = 2;
+            ethernets.eth0 = {
+              dhcp4 = true;
+              dhcp4-overrides.use-dns = false;
+              dhcp6-overrides.use-dns = false;
+              ra-overrides.use-dns = false;
+              nameservers.addresses = [ "172.16.16.1" "1.1.1.1" ];
+            };
+          };
+          "cloud-init.user-data" = "#cloud-config\n" + builtins.toJSON {
+            timezone = config.time.timeZone;
+            # Not ssh_pwauth: it writes sshd_config before SSH is installed, and Ubuntu's own is then skipped.
+            write_files = [ { path = "/etc/ssh/sshd_config.d/10-keys-only.conf"; content = "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n"; } ];
+            users = [ {
+              name = "mi3lix9";
+              uid = 1000;
+              shell = "/bin/bash";
+              sudo = "ALL=(ALL) NOPASSWD:ALL";
+              ssh_authorized_keys = config.users.users.mi3lix9.openssh.authorizedKeys.keys;
+            } ];
+            package_update = true;
+            packages = [ "openssh-server" "curl" "git" "jq" "unzip" "build-essential" ];
+          };
+        };
+        devices = {
+          root = { type = "disk"; path = "/"; pool = "dev"; };
+          eth0 = { type = "nic"; nictype = "bridged"; parent = "br0"; };
+          kvm = { type = "unix-char"; path = "/dev/kvm"; mode = "0666"; }; # Android emulator
+          gpu = { type = "unix-char"; path = "/dev/dri/renderD128"; mode = "0666"; };
         };
       } ];
     };

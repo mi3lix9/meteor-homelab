@@ -11,4 +11,5 @@
 !*.yaml
 !*.yml
 !*.py
+!containers/*.sh
 !.env.example
