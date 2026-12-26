@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ./system-mirror.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;
@@ -22,7 +22,7 @@
     "zfs.zfs_bclone_enabled=0"    # block cloning off
   ];
   services.zfs.trim.enable = true;
-  services.lvm.enable = false; # leaves the old Proxmox disk alone
+  services.lvm.enable = false; # not used; storage is ZFS
 
   # Snapshots of the photos and everyone's files. Old ones are removed automatically.
   # Deleted files can be copied back from .zfs/snapshot inside each folder.
