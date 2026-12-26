@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;

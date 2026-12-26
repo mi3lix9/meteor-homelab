@@ -1,12 +1,11 @@
-# T3 Code on this VM (user service t3code, port 3773), so the agentlabs on mightypc can link to it over HTTPS.
-# T3 refuses links over plain http. LAN only; T3 pairing is the login.
+# T3 Code on this server. Home network only; T3's device pairing is the login.
 http:
   routers:
     t3:
-      rule: "Host(`services-t3.{{ env "DOMAIN" }}`)"
+      rule: "Host(`t3.{{ env "DOMAIN" }}`)"
       entryPoints: [websecure]
       service: t3
-      middlewares: [t3-lan]
+      middlewares: [t3-lan, t3-https]
       tls: true
   middlewares:
     t3-lan:
@@ -17,9 +16,13 @@ http:
           - 172.16.16.0/20
           - fd00:10::/64
           - fd00:172::/64
+    # Traefik marks WebSockets as "wss", which T3 refuses (pingdotgg/t3code#40725).
+    t3-https:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
   services:
     t3:
       loadBalancer:
-        passHostHeader: true
         servers:
           - url: "http://127.0.0.1:3773"
