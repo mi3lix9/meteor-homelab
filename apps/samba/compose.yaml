@@ -1,0 +1,35 @@
+# Samba: a private network drive for each person, at home only.
+#
+# Windows: \\192.168.10.2\drive    macOS and Linux: smb://192.168.10.2/drive
+# The address is the same for everyone. The login decides which folder opens.
+#
+# To add someone (example: sara, with the next free uid, 1001):
+#   1. sudo zfs create storage/users/sara
+#   2. sudo chown 1001:1001 /storage/users/sara && sudo chmod 770 /storage/users/sara
+#   3. Put their password in /srv/apps/samba/passwords/sara. Never commit it.
+#   4. Add them to config.yml
+#   5. cd /srv/apps/samba && docker compose up -d --force-recreate
+name: samba
+
+services:
+  samba:
+    image: crazymax/samba:4.23.15
+    container_name: samba
+    restart: unless-stopped
+    env_file: /etc/apps/common.env # timezone, from NixOS
+    environment:
+      CONFIG_FILE: /config.yml
+      SAMBA_SERVER_STRING: meteor-server
+      SAMBA_FOLLOW_SYMLINKS: "no"
+      SAMBA_WIDE_LINKS: "no"
+    ports:
+      - "192.168.10.2:445:445" # home network address only
+    volumes:
+      - ./data:/data
+      - ./config.yml:/config.yml:ro
+      - ./passwords:/passwords:ro
+      - type: bind
+        source: /storage/users
+        target: /samba/users
+        bind:
+          create_host_path: false # don't start if the storage pool is missing

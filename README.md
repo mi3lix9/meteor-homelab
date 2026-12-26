@@ -77,6 +77,7 @@ Leave out the last three lines, and the app stays home only.
 | | App | What it does for me |
 |:---:|---|---|
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" width="28" alt=""> | [Immich](https://github.com/immich-app/immich) | My photo library, with face and object search |
+| 🗂️ | [Samba](https://github.com/crazy-max/docker-samba) | A private network drive for each person, at home only |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/whatsapp.svg" width="28" alt=""> | [OpenWA](https://github.com/rmyndharis/OpenWA) | Lets my own tools send WhatsApp messages |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bitwarden.svg" width="28" alt=""> | [Bitwarden](https://github.com/bitwarden/self-host) | Password manager 💤 |
 
@@ -119,6 +120,7 @@ Leave out the last three lines, and the app stays home only.
     ├── streaming               Stremio add-ons
     ├── media                   Jellyfin and friends
     ├── openwa                  WhatsApp
+    ├── samba                   network drive
     └── bitwarden               passwords
 ```
 

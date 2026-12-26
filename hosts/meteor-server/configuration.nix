@@ -24,11 +24,21 @@
   services.zfs.trim.enable = true;
   services.lvm.enable = false; # leaves the old Proxmox disk alone
 
-  # Snapshots of the photos only. Old ones are removed automatically.
-  # Deleted files can be copied back from /storage/photos/.zfs/snapshot.
+  # Snapshots of the photos and everyone's files. Old ones are removed automatically.
+  # Deleted files can be copied back from .zfs/snapshot inside each folder.
   services.sanoid = {
     enable = true;
     datasets."storage/photos" = {
+      autosnap = true;
+      autoprune = true;
+      hourly = 24;
+      daily = 30;
+      monthly = 6;
+      yearly = 0;
+    };
+    datasets."storage/users" = {
+      recursive = true; # one dataset per person, new ones are included
+      process_children_only = true;
       autosnap = true;
       autoprune = true;
       hourly = 24;
@@ -86,6 +96,8 @@
       "immich/hwaccel.transcoding.yml"
       "media/compose.yaml"
       "openwa/compose.yaml"
+      "samba/compose.yaml"
+      "samba/config.yml"
       "streaming/compose.yaml"
       "streaming/community-subtitles/bridge.py"
       "streaming/community-subtitles/app-overlay/subtitles.py"

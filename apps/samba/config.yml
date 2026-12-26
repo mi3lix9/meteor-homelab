@@ -1,0 +1,19 @@
+# One entry per person. The uid must own /storage/users/<name>.
+auth:
+  - user: mi3lix9
+    group: mi3lix9
+    uid: 1000
+    gid: 1000
+    password_file: /passwords/mi3lix9
+
+global:
+  - "smb encrypt = desired"
+
+share:
+  - name: drive
+    path: /samba/users/%u # %u is whoever logged in
+    browsable: yes
+    readonly: no
+    guestok: no
+    veto: no
+    recycle: yes # deleted files move to a .recycle folder
