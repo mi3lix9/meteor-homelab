@@ -283,26 +283,6 @@ services:
       - dockflare.hostname=aiomanager.${DOMAIN}
       - dockflare.service=http://aiomanager:1610
 
-  crosswatch:
-    image: ghcr.io/cenodude/crosswatch:latest
-    container_name: crosswatch
-    restart: unless-stopped
-    env_file: /etc/apps/common.env
-    volumes:
-      - ./crosswatch:/config
-    expose:
-      - "8787"
-    networks: [default, traefik, cloudflare-net]
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.crosswatch.rule=Host(`crosswatch.${DOMAIN}`)
-      - traefik.http.routers.crosswatch.entrypoints=websecure
-      - traefik.http.routers.crosswatch.tls=true
-      - traefik.http.services.crosswatch.loadbalancer.server.port=8787
-      - dockflare.enable=true
-      - dockflare.hostname=crosswatch.${DOMAIN}
-      - dockflare.service=http://crosswatch:8787
-
   prowlarr:
     <<: *linuxserver
     image: lscr.io/linuxserver/prowlarr:latest

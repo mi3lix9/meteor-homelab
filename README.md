@@ -88,7 +88,6 @@ Leave out the last three lines, and the app stays home only.
 | 🎞️ | [AIOMetadata](https://github.com/cedya77/aiometadata) | Posters, descriptions and catalogues |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/aiomanager.png" width="28" alt=""> | [AIOManager](https://github.com/Sonicx161/AIOManager) | Manages add-ons across devices |
 | ✨ | [Watchly](https://github.com/TimilsinaBimal/Watchly) | Suggests what to watch next |
-| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/crosswatch.svg" width="28" alt=""> | [CrossWatch](https://github.com/cenodude/CrossWatch) | Keeps watch history in sync between services |
 | 💬 | [Community Subtitles](https://github.com/skoruppa/stremio-community-subtitles) | Subtitles, with a small bridge I added for anime |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg" width="28" alt=""> | [Prowlarr](https://github.com/Prowlarr/Prowlarr) | One place for search indexers |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" width="28" alt=""> | [Jellyfin](https://github.com/jellyfin/jellyfin) and the \*arr apps | A classic media library 💤 |
