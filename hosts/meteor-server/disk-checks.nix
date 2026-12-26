@@ -37,7 +37,8 @@ in
   services.smartd = {
     enable = true;
     notifications.wall.enable = false;
-    devices = [ { device = "/dev/nvme0"; options = smartdOptions 75; } ]; # NVMe runs hotter
+    # NVMe runs hotter. "removable": don't fail if one is missing at startup.
+    devices = map (device: { inherit device; options = "-d removable " + smartdOptions 75; }) [ "/dev/nvme0" "/dev/nvme1" ];
     defaults.autodetected = smartdOptions 60; # every other disk
   };
 

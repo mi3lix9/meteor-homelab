@@ -22,6 +22,7 @@
     "zfs.zfs_bclone_enabled=0"    # block cloning off
   ];
   services.zfs.trim.enable = true;
+  services.lvm.enable = false; # leaves the old Proxmox disk alone
 
   # Snapshots of the photos only. Old ones are removed automatically.
   # Deleted files can be copied back from /storage/photos/.zfs/snapshot.
@@ -98,6 +99,11 @@
 
   # Firmware for the Intel Arc graphics card
   hardware.enableRedistributableFirmware = true;
+  hardware.cpu.intel.updateMicrocode = true;
+
+  # The hardware watchdog restarts the server if it freezes.
+  boot.kernelModules = [ "iTCO_wdt" ];
+  systemd.settings.Manager.RuntimeWatchdogSec = "60s";
 
   # Access: SSH keys only
   services.openssh.enable = true;

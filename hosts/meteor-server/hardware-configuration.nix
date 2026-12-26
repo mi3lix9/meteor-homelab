@@ -14,22 +14,22 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "system/root";
+    { device = "os/root";
       fsType = "zfs";
     };
 
   fileSystems."/nix" =
-    { device = "system/nix";
+    { device = "os/nix";
       fsType = "zfs";
     };
 
   fileSystems."/var" =
-    { device = "system/var";
+    { device = "os/var";
       fsType = "zfs";
     };
 
   fileSystems."/home" =
-    { device = "system/home";
+    { device = "os/home";
       fsType = "zfs";
     };
 
@@ -39,7 +39,7 @@
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/6AEB-B3C3";
+    { device = "/dev/disk/by-uuid/A565-0986";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
