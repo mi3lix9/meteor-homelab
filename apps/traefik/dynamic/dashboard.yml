@@ -1,0 +1,43 @@
+# Cockpit and Incus on this server. Home network only, Pocket ID is the login.
+http:
+  routers:
+    cockpit:
+      rule: "Host(`cockpit.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: cockpit
+      middlewares: [t3-lan, pocket-id]
+      tls: true
+    # The way back from Pocket ID.
+    cockpit-login:
+      rule: "Host(`cockpit.{{ env "DOMAIN" }}`) && PathPrefix(`/oauth2/`)"
+      entryPoints: [websecure]
+      service: oauth2-proxy
+      middlewares: [t3-lan]
+      tls: true
+    incus:
+      rule: "Host(`incus.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: incus
+      middlewares: [t3-lan]
+      tls: true
+  middlewares:
+    # Lets in only Pocket ID's "admins". To protect another page, add this to it,
+    # give it an /oauth2/ router like the one above, and add its
+    # https://<address>/oauth2/callback to the Pocket ID client.
+    pocket-id:
+      forwardAuth:
+        address: "http://127.0.0.1:4180/"
+  services:
+    cockpit:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:9090"
+    oauth2-proxy:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:4180"
+    incus:
+      loadBalancer:
+        serversTransport: insecure # its own certificate, never leaves this server
+        servers:
+          - url: "https://127.0.0.1:8443"
