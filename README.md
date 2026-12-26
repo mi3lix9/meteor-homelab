@@ -71,6 +71,7 @@ Leave out the last three lines, and the app stays home only.
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/traefik.svg" width="28" alt=""> | [Traefik](https://github.com/traefik/traefik) | Sends each address to the right app, with HTTPS |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cloudflare.svg" width="28" alt=""> | [DockFlare](https://github.com/ChrispyBacon-dev/DockFlare) | Publishes apps through Cloudflare Tunnel, using Docker labels |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pocket-id.svg" width="28" alt=""> | [Pocket ID](https://github.com/pocket-id/pocket-id) | One login for my apps, with passkeys instead of passwords |
+| 🐳 | [Diun](https://github.com/crazy-max/diun) | Finds new releases. After 7 days, an agent [checks and installs them](apps/updates/AGENT.md) |
 
 ### Photos and tools
 
@@ -121,6 +122,7 @@ Leave out the last three lines, and the app stays home only.
     ├── media                   Jellyfin and friends
     ├── openwa                  WhatsApp
     ├── samba                   network drive
+    ├── updates                 app updates, checked by an agent
     └── bitwarden               passwords
 ```
 

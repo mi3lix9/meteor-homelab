@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ./system-mirror.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ./system-mirror.nix ./updates.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;
@@ -110,6 +110,9 @@
       "streaming/community-subtitles/app-overlay/subtitles.py"
       "traefik/compose.yaml"
       "traefik/dynamic"
+      "updates/compose.yaml"
+      "updates/send.py"
+      "updates/watch"
     ];
 
   # Traefik uses the host network, so its ports are opened here.

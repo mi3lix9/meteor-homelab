@@ -1,0 +1,26 @@
+# Diun looks for new container releases. It never updates anything itself:
+#
+#   Diun  ->  queue/  ->  send.py, daily, after 7 days  ->  T3 webhook  ->  AGENT.md
+#
+# It has no access to Docker; the images to watch are in watch/images.yml.
+name: updates
+
+services:
+  diun:
+    image: crazymax/diun:4.34.0
+    container_name: diun
+    restart: unless-stopped
+    user: "1000:100" # owner of data/ and queue/
+    env_file: /etc/apps/common.env # timezone, from NixOS
+    environment:
+      DIUN_WATCH_SCHEDULE: "0 */6 * * *"
+      # Also report what was already out of date when an image is added.
+      # send.py drops whatever is installed.
+      DIUN_WATCH_FIRSTCHECKNOTIF: "true"
+      DIUN_PROVIDERS_FILE_FILENAME: /watch/images.yml
+      DIUN_NOTIF_SCRIPT_CMD: sh
+      DIUN_NOTIF_SCRIPT_ARGS: /watch/queue.sh
+    volumes:
+      - ./data:/data
+      - ./queue:/queue
+      - ./watch:/watch:ro

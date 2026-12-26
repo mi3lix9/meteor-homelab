@@ -34,6 +34,9 @@ let
     "-a -R 5! -W 0,0,${toString maxTemp} -s (S/../.././03|L/../0[1-7]/1/22:048) -m <nomailer> -M exec ${smartdNotify}";
 in
 {
+  # For agents and other services too.
+  environment.systemPackages = [ (pkgs.writeShellScriptBin "notify-telegram" ''exec ${notify} "$@"'') ];
+
   services.smartd = {
     enable = true;
     notifications.wall.enable = false;

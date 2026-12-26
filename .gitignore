@@ -12,4 +12,5 @@
 !*.yml
 !*.py
 !containers/*.sh
+!apps/updates/watch/*.sh
 !.env.example

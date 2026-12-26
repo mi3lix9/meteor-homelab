@@ -1,0 +1,42 @@
+# Images Diun watches. A new app must be added here.
+#   exact version  -> watch_mode: semver, reports newer versions, major ones too
+#   moving tag     -> reports when the tag points to a new build
+# After an update, the version here changes together with the Compose file.
+#
+# Not here on purpose:
+#   Immich's database, Redis and machine learning: they follow the Immich release
+#   cloudflared: created by DockFlare      jam3eati: built on this server
+#   media, bitwarden: switched off
+
+# Foundation
+- name: docker.io/library/traefik:v3.7.23
+  watch_mode: semver
+- name: docker.io/pocketid/pocket-id:v3.4.0
+  watch_mode: semver
+- name: docker.io/alplat/dockflare:stable
+- name: docker.io/tecnativa/docker-socket-proxy:v0.4.1
+  watch_mode: semver
+- name: docker.io/crazymax/diun:4.34.0
+  watch_mode: semver
+
+# Photos and tools
+- name: ghcr.io/immich-app/immich-server:v3.4.3
+  watch_mode: semver
+- name: docker.io/crazymax/samba:4.23.15
+  watch_mode: semver
+- name: docker.io/rmyndharis/openwa:0.30.0
+  watch_mode: semver
+
+# Streaming
+- name: ghcr.io/viren070/aiostreams:latest
+- name: ghcr.io/cedya77/aiometadata:2.16.2
+  watch_mode: semver
+- name: ghcr.io/sonicx161/aiomanager:beta
+- name: ghcr.io/timilsinabimal/watchly:latest
+- name: ghcr.io/skoruppa/stremio-community-subtitles:latest
+- name: lscr.io/linuxserver/prowlarr:latest
+
+# Databases and runtimes: the same major version, only fixes
+- name: docker.io/library/redis:7-alpine
+- name: docker.io/library/mariadb:11
+- name: docker.io/library/python:3.13-slim
