@@ -262,6 +262,7 @@ services:
       LOG_LEVEL: info
       LOG_PRETTY_PRINT: "true"
       ENCRYPTION_KEY: ${AIOMANAGER_ENCRYPTION_KEY:?missing in .env}
+      REGISTRATIONS_CLOSED: "true"
     volumes:
       - ./aiomanager/data:/app/data
     healthcheck:
