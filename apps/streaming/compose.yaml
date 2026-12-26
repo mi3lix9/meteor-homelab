@@ -138,6 +138,7 @@ services:
       # Login
       AIOSTREAMS_AUTH: ${AIOSTREAMS_AUTH:?missing in .env}
       AIOSTREAMS_AUTH_PERMISSIONS: admin=admin
+      AIOSTREAMS_AUTH_REQUIRED: "true"
       AIOSTREAMS_OIDC_ENABLED: "true"
       AIOSTREAMS_OIDC_ISSUER: https://auth.${DOMAIN}
       AIOSTREAMS_OIDC_CLIENT_ID: ${AIOSTREAMS_OIDC_CLIENT_ID:?missing in .env}
