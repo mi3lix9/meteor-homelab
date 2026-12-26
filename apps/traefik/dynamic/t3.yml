@@ -1,10 +1,17 @@
-# T3 Code on this server. Home network only; T3's device pairing is the login.
+# T3 Code on this server and in the "personal" container. Home network only; T3's device pairing is the login.
 http:
   routers:
     t3:
       rule: "Host(`t3.{{ env "DOMAIN" }}`)"
       entryPoints: [websecure]
       service: t3
+      middlewares: [t3-lan, t3-https]
+      tls: true
+    # The container gets its address from the router: reserve it there or update it below.
+    t3-personal:
+      rule: "Host(`t3-personal.{{ env "DOMAIN" }}`)"
+      entryPoints: [websecure]
+      service: t3-personal
       middlewares: [t3-lan, t3-https]
       tls: true
   middlewares:
@@ -26,3 +33,7 @@ http:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:3773"
+    t3-personal:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.114:3773"
