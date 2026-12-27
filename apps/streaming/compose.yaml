@@ -19,7 +19,7 @@ x-redis: &redis
 
 services:
   community-subtitles-db:
-    image: mariadb:11
+    image: mariadb:11@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
     container_name: community-subtitles-db
     restart: unless-stopped
     environment:
@@ -43,7 +43,7 @@ services:
       start_period: 30s
 
   community-subtitles:
-    image: ghcr.io/skoruppa/stremio-community-subtitles:latest
+    image: ghcr.io/skoruppa/stremio-community-subtitles:latest@sha256:0e2a816ead3966f4dd0d0960b80cb24f9a7b8d84f091b2e6cd6442fc969125fb
     container_name: community-subtitles
     restart: unless-stopped
     expose:
@@ -75,7 +75,7 @@ services:
     networks: [default]
 
   community-subtitles-bridge:
-    image: python:3.13-slim
+    image: python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
     container_name: community-subtitles-bridge
     restart: unless-stopped
     expose:
