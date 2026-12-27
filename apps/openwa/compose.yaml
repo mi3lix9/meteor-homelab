@@ -8,10 +8,10 @@ name: openwa
 
 services:
   openwa:
-    image: rmyndharis/openwa:0.30.0
+    image: rmyndharis/openwa:0.40.0@sha256:1398b22a353d62ec5e802767ab3358183716d4cbb4fe40a2d7b9c3a41e58b947
     container_name: openwa
     restart: unless-stopped
-    stop_grace_period: 75s
+    stop_grace_period: 90s
     env_file: /etc/apps/common.env # timezone, from NixOS
     environment:
       NODE_ENV: production
