@@ -9,7 +9,7 @@
 #   media, bitwarden: switched off
 
 # Foundation
-- name: docker.io/library/traefik:v3.7.23
+- name: docker.io/library/traefik:v3.8.3
   watch_mode: semver
 - name: docker.io/pocketid/pocket-id:v3.4.0
   watch_mode: semver
