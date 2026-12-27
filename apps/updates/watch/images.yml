@@ -14,7 +14,7 @@
 - name: docker.io/pocketid/pocket-id:v3.4.0
   watch_mode: semver
 - name: docker.io/alplat/dockflare:stable
-- name: docker.io/tecnativa/docker-socket-proxy:v0.4.1
+- name: docker.io/tecnativa/docker-socket-proxy:v0.5.0
   watch_mode: semver
 - name: docker.io/crazymax/diun:4.34.0
   watch_mode: semver

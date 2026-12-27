@@ -1,6 +1,6 @@
 services:
   docker-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.4.1
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
     container_name: docker-socket-proxy
     restart: unless-stopped
     logging:
@@ -30,7 +30,7 @@ services:
     restart: "no"
 
   dockflare:
-    image: alplat/dockflare:stable
+    image: alplat/dockflare:stable@sha256:959c15fd722205a19f5eb1bb56e3e7c0897d0778039ca3e42e03a5b3aeb70ad4
     container_name: dockflare
     restart: unless-stopped
     labels:
@@ -83,7 +83,7 @@ services:
       - traefik
 
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: dockflare-redis
     restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no"]
