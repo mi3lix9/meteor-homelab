@@ -17,9 +17,12 @@
         };
       } {
         # Development containers: incus launch images:ubuntu/26.04/cloud NAME -p dev
+        # Ubuntu keeps /tmp in memory, where leftover test files count towards the limit
+        # below. To keep it on disk, run once inside: sudo systemctl mask tmp.mount
+        # and restart the container.
         name = "dev";
         config = {
-          "limits.memory" = "32GiB"; # a maximum, not reserved
+          "limits.memory" = "48GiB"; # a maximum, not reserved
           "limits.cpu.priority" = "5"; # the other apps go first when the CPU is busy
           "security.nesting" = "true"; # Docker inside
           "security.syscalls.intercept.mknod" = "true";
