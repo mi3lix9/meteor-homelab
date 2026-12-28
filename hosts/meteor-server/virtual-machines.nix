@@ -27,7 +27,7 @@
           "security.nesting" = "true"; # Docker inside
           "security.syscalls.intercept.mknod" = "true";
           "security.syscalls.intercept.setxattr" = "true";
-          # Same DNS as the server: the router ignores DNS on its 192.168.10.1 address.
+          # Same DNS as the server.
           "cloud-init.network-config" = builtins.toJSON {
             version = 2;
             ethernets.eth0 = {
@@ -35,7 +35,7 @@
               dhcp4-overrides.use-dns = false;
               dhcp6-overrides.use-dns = false;
               ra-overrides.use-dns = false;
-              nameservers.addresses = [ "172.16.16.1" "1.1.1.1" ];
+              nameservers.addresses = [ "192.168.10.1" "1.1.1.1" ];
             };
           };
           "cloud-init.user-data" = "#cloud-config\n" + builtins.toJSON {
@@ -56,7 +56,6 @@
         devices = {
           root = { type = "disk"; path = "/"; pool = "dev"; };
           eth0 = { type = "nic"; nictype = "bridged"; parent = "br0"; };
-          kvm = { type = "unix-char"; path = "/dev/kvm"; mode = "0666"; }; # Android emulator
           gpu = { type = "unix-char"; path = "/dev/dri/renderD128"; mode = "0666"; };
         };
       } ];
@@ -82,7 +81,9 @@
   # The real port joins the bridge, and the server's own addresses are on br0.
   systemd.network = {
     netdevs."10-br0".netdevConfig = { Name = "br0"; Kind = "bridge"; };
-    # Only this port: two cables in one bridge could loop the network. (ens18: as a Proxmox VM)
-    networks."05-uplink" = { matchConfig.Name = "enp5s0 ens18"; networkConfig.Bridge = "br0"; };
+    # Only one port: two cables in one bridge could loop the network. (ens18: as a Proxmox VM)
+    # Port 1, by hardware address: names like enp5s0 change when a PCIe card is added.
+    networks."05-uplink" = { matchConfig.PermanentMACAddress = "00:e0:1b:67:a5:78"; networkConfig.Bridge = "br0"; };
+    networks."05-uplink-vm" = { matchConfig.Name = "ens18"; networkConfig.Bridge = "br0"; };
   };
 }

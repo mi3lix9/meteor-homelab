@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ./system-mirror.nix ./updates.nix ];
+  imports = [ ./hardware-configuration.nix ./disk-checks.nix ./virtual-machines.nix ./t3code.nix ./dashboard.nix ./system-mirror.nix ./updates.nix ./router-mode.nix ];
 
   # Boot. The default long-term kernel stays, because ZFS supports only certain versions.
   boot.loader.systemd-boot.enable = true;
@@ -65,9 +65,9 @@
     networkConfig.DHCP = "yes";
     # Fixed addresses, taken over from the Ubuntu VM. Never run both at once.
     address = [ "192.168.10.2/24" "fd00:10::1000/128" ];
-    # DNS: the router first, 1.1.1.1 if it stops answering. The router ignores
-    # DNS on 192.168.10.1 from this network, so its other address is used.
-    networkConfig.DNS = [ "172.16.16.1" "1.1.1.1" ];
+    # DNS: the router first, 1.1.1.1 if it stops answering. OPNsense needs a rule for
+    # this above the one that sends the server network to the internet.
+    networkConfig.DNS = [ "192.168.10.1" "1.1.1.1" ];
     dhcpV4Config.UseDNS = false;
     dhcpV6Config.UseDNS = false;
     ipv6AcceptRAConfig.UseDNS = false;

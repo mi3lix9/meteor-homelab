@@ -103,6 +103,7 @@ Leave out the last three lines, and the app stays home only.
 | ❄️ **NixOS for the machine** | The system is a file. If an update breaks something, I start the previous version from the boot menu |
 | 🐳 **Compose for the apps** | Almost every project ships a Compose file. I can change an app without rebuilding the system, and take it anywhere |
 | 💾 **Three ZFS pools** | One for the system, one for app data, and two mirrored disks for photos and media. The system can be wiped and rebuilt without touching what matters, and one of the mirrored disks can fail without losing a photo |
+| 🛟 **A spare router inside** | If the real router fails, its SSD goes into this server and OPNsense [runs from it in a VM](hosts/meteor-server/router-mode.nix). Plugging the internet into the second port switches it on |
 | 📁 **One folder per app** | Settings, database and files sit together, so moving an app means moving a folder |
 | 🔗 **Setup and data kept apart** | Files here are linked to where the apps run. The repository stays small, and data never mixes with code |
 | 🔑 **Passkeys first** | One login to look after, and no passwords to leak |
@@ -112,7 +113,7 @@ Leave out the last three lines, and the app stays home only.
 ```text
 .
 ├── ❄️ flake.nix               start here
-├── 🖥️ hosts/meteor-server     the machine: disks, network, Docker, links
+├── 🖥️ hosts/meteor-server     the machine: disks, network, Docker, links, spare router
 └── 🐳 apps
     ├── traefik                 routing at home
     ├── dockflare               routing from outside
