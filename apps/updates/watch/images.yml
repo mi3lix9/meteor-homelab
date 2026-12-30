@@ -24,7 +24,7 @@
   watch_mode: semver
 - name: docker.io/crazymax/samba:4.23.15
   watch_mode: semver
-- name: docker.io/rmyndharis/openwa:0.41.2
+- name: docker.io/rmyndharis/openwa:0.41.4
   watch_mode: semver
 
 # Streaming

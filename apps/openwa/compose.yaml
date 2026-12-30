@@ -8,7 +8,7 @@ name: openwa
 
 services:
   openwa:
-    image: rmyndharis/openwa:0.41.2@sha256:2f12b8cdacd25e79d2a106eed1fded3d443b5bfb1806b8d61f12743689bcabf0
+    image: rmyndharis/openwa:0.41.4@sha256:08f175e2c2752268b524a7281a120342c6f541d84e6a3dd9bc3ad7a7fce530bd
     container_name: openwa
     restart: unless-stopped
     stop_grace_period: 90s
