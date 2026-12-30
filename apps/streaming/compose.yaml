@@ -214,7 +214,7 @@ services:
       - ./watchly/redis:/data
 
   watchly:
-    image: ghcr.io/timilsinabimal/watchly:latest
+    image: ghcr.io/timilsinabimal/watchly:latest@sha256:8bd45b0a10ad03993b29203cb34f97116b8cf45cef5fb957aff086e60a4c232a
     container_name: watchly
     restart: unless-stopped
     environment:
