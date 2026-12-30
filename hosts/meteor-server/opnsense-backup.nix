@@ -76,7 +76,7 @@
     serviceConfig.Type = "oneshot";
     script = ''
       journalctl -u opnsense-backup.service -n 10 -o cat --no-pager |
-        /run/current-system/sw/bin/notify-telegram "⚠️ OPNsense backup failed"
+        /run/current-system/sw/bin/notify-telegram --log "⚠️ OPNsense backup failed"
     '';
   };
 

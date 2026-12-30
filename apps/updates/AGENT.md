@@ -68,4 +68,17 @@ Fix it if the cause is clear. Otherwise go back:
 - `docker ps`: an image that should be in `images.yml` but isn't is added.
 - Remove `apps/data@before-update-*` and `storage/photos@before-update-*` snapshots older than 30 days, after listing them. Never touch other snapshots.
 - `rmdir /srv/apps/updates/running`
-- Send one short summary: `notify-telegram "🐳 Container updates" < text`. For each app: old and new version, what was migrated, or why it is blocked. No secrets or private addresses.
+- Send one short summary, in the style of `~/homelab/apps/alerts/MESSAGES.md`. No secrets or private addresses. One row per app; Notes says in a few words what was migrated, or why it is blocked (with a link). Use this HTML, under 3000 bytes, and write `&`, `<` and `>` in text as `&amp;`, `&lt;` and `&gt;`. Leave out "For you" if there is nothing to do:
+
+  ```sh
+  notify-telegram --html "🐳 Container updates" << 'EOF'
+  <p>1 updated, 1 blocked.</p>
+  <table bordered striped>
+  <tr><th>App</th><th>Old</th><th>New</th><th>Notes</th></tr>
+  <tr><td>✅ Prowlarr</td><td>2.3.5</td><td>3.2.1</td><td>Database migrated</td></tr>
+  <tr><td>⏸️ APP</td><td>1.0</td><td>1.1</td><td><a href="https://github.com/...">Upload bug</a></td></tr>
+  </table>
+  <h4>👉 For you</h4>
+  <ul><li><input type="checkbox"><b>Watchly:</b> replace <code>WATCHLY_TMDB_API_KEY</code> in the streaming <code>.env</code></li></ul>
+  EOF
+  ```

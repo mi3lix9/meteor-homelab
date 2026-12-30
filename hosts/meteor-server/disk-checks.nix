@@ -5,29 +5,40 @@
 #   Sunday 12:00              summary, which also proves the alerts still work
 { config, lib, pkgs, ... }:
 let
-  # Usage: notify-telegram SUBJECT < text
+  # Usage: notify-telegram SUBJECT < markdown      tables, lists, links: see apps/alerts/MESSAGES.md
   #        notify-telegram --html SUBJECT < html
+  #        notify-telegram --log SUBJECT < text    raw output, shown as code
   notify = pkgs.writeShellScript "notify-telegram" ''
     PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.curl pkgs.jq ]}
     . /srv/apps/alerts/.env
-    html=
-    if [ "$1" = --html ]; then html=1; shift; fi
+    format=markdown limit=30000 # Telegram allows 32768 characters
+    case "$1" in
+      --html) format=html; shift ;;
+      --log) format=log limit=3500; shift ;;
+    esac
     subject=$1
-    body=$(head -c 3500)
+    body=$(head -c "$limit")
     # The address holds the token, so it is not passed as an argument others can see.
     send() {
       curl -sS --fail --retry 5 --retry-all-errors --max-time 20 -o /dev/null \
         -K <(echo "url = https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/$1") --json @-
     }
-    jq -n --arg chat "$TELEGRAM_CHAT_ID" --arg subject "$subject" --arg body "$body" --arg html "$html" '
-      {chat_id: $chat, rich_message: {
-        html: ("<h3>\($subject | @html)</h3>" + if $html == "1" then $body else "<pre>\($body | @html)</pre>" end),
-        skip_entity_detection: true}}' | send sendRichMessage ||
+    jq -n --arg chat "$TELEGRAM_CHAT_ID" --arg subject "$subject" --arg body "$body" --arg format "$format" '
+      "<h3>\($subject | @html)</h3>" as $title |
+      {chat_id: $chat, rich_message: ({skip_entity_detection: true} +
+        if $format == "markdown" then {markdown: "\($title)\n\n\($body)"}
+        elif $format == "html" then {html: ($title + $body)}
+        else {html: "\($title)<pre>\($body | @html)</pre>"} end)}' | send sendRichMessage ||
       # An alert must arrive, even if Telegram rejects the formatting.
-      jq -n --arg chat "$TELEGRAM_CHAT_ID" --arg text "$subject"$'\n'"$body" '{chat_id: $chat, text: $text}' | send sendMessage
+      jq -n --arg chat "$TELEGRAM_CHAT_ID" --arg text "$subject"$'\n'"$body" '{chat_id: $chat, text: $text[:4000]}' | send sendMessage
   '';
   smartdNotify = pkgs.writeShellScript "smartd-notify" ''
-    echo "$SMARTD_FULLMESSAGE" | ${notify} "⚠️ $SMARTD_SUBJECT"
+    ${pkgs.jq}/bin/jq -nr '
+      def row($name; $value): "<tr><th align=\"left\">\($name)</th><td>\($value // "–" | @html)</td></tr>";
+      "<table bordered striped>" + row("Disk"; env.SMARTD_DEVICE) + row("Model"; env.SMARTD_DEVICEINFO) +
+      row("Problem"; env.SMARTD_MESSAGE) + row("Since"; env.SMARTD_TFIRST) + "</table>" +
+      "<details><summary>Full message</summary><pre>\(env.SMARTD_FULLMESSAGE // "" | @html)</pre></details>"
+    ' | ${notify} --html "⚠️ $SMARTD_SUBJECT"
   '';
   # Alert on failed health or self-tests, bad sectors, and any newly replaced sector (5).
   smartdOptions = maxTemp:
@@ -53,7 +64,7 @@ in
   services.zfs.zed.settings = {
     ZED_EMAIL_ADDR = [ "root" ]; # unused, but ZED sends nothing without it
     ZED_EMAIL_PROG = "${notify}";
-    ZED_EMAIL_OPTS = "'@SUBJECT@'";
+    ZED_EMAIL_OPTS = "--log '@SUBJECT@'";
   };
 
   systemd.services.disk-report = {

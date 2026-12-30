@@ -17,7 +17,7 @@
     };
     script = ''
       if ! output=$(python3 /srv/apps/updates/send.py 2>&1); then
-        echo "$output" | /run/current-system/sw/bin/notify-telegram "⚠️ Container updates need a look"
+        echo "$output" | /run/current-system/sw/bin/notify-telegram --log "⚠️ Container updates need a look"
         echo "$output"
         exit 1
       fi
